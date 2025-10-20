@@ -51,19 +51,19 @@ export default function ReadinessInsights() {
   if (!context) return null;
 
   return (
-    <Card className="bg-indigo-50/50 border-indigo-500 border-t-4">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-indigo-700 flex items-center">
+        <CardTitle className="flex items-center">
           <Sparkles className="w-5 h-5 mr-2" />
           Simulated Readiness Insights
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3 text-sm text-gray-700">
-          <p className="p-3 rounded-lg bg-white border border-indigo-200">
+        <div className="space-y-3 text-sm">
+          <p className="p-3 rounded-lg bg-background border">
             {feedback.aptitudeFeedback}
           </p>
-          <p className="p-3 rounded-lg bg-white border border-indigo-200">
+          <p className="p-3 rounded-lg bg-background border">
             {feedback.interviewFeedback}
           </p>
         </div>

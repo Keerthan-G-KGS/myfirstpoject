@@ -77,9 +77,9 @@ export default function ResumeAnalyzer() {
   };
 
   return (
-    <Card className="bg-purple-50/50 border-purple-500 border-t-4">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-purple-800 flex items-center">
+        <CardTitle className="flex items-center">
           <FileCheck className="w-6 h-6 mr-2" /> AI Resume Analyzer
         </CardTitle>
       </CardHeader>
@@ -96,15 +96,15 @@ export default function ResumeAnalyzer() {
             />
             {fileName && <p className="text-xs text-muted-foreground mt-1">Selected: {fileName}</p>}
           </div>
-          <Button onClick={handleAnalyze} className="w-full bg-purple-600 hover:bg-purple-700 shadow-md">
+          <Button onClick={handleAnalyze} className="w-full shadow-md">
             <Rocket className="w-5 h-5 mr-2" />
             Analyze and Critique Resume
           </Button>
-          <div className="mt-4 p-3 bg-white border border-purple-200 rounded-lg flex justify-between items-center">
-            <span className="text-sm font-medium text-gray-700">
+          <div className="mt-4 p-3 bg-background border rounded-lg flex justify-between items-center">
+            <span className="text-sm font-medium">
               Latest Resume Quality Score:
             </span>
-            <span className="text-xl font-extrabold text-purple-600">
+            <span className="text-xl font-extrabold text-primary">
               {data.resumeScore > 0 ? `${data.resumeScore}%` : '--'}
             </span>
           </div>

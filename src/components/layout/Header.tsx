@@ -52,7 +52,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="mb-8 p-4 bg-white/60 backdrop-blur-md rounded-xl shadow-md flex justify-between items-center flex-wrap gap-4 border">
+    <header className="mb-8 p-4 bg-card/60 backdrop-blur-md rounded-xl shadow-md flex justify-between items-center flex-wrap gap-4 border">
       <div className="flex items-center gap-4">
         <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>

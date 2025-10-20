@@ -40,10 +40,10 @@ export default function ResumeCritique() {
   };
   
   return (
-    <Card className="bg-purple-50/50 border-purple-500 border-t-4">
+    <Card>
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle className="text-purple-700 flex items-center">
+          <CardTitle className="flex items-center">
             <ClipboardList className="w-5 h-5 mr-2" />
             Resume Analysis Critique
           </CardTitle>
@@ -55,7 +55,6 @@ export default function ResumeCritique() {
               onClick={handleReadAloud}
               disabled={!hasValidCritique || isMuted}
               size="sm"
-              className="bg-purple-600 hover:bg-purple-700"
             >
               {isSpeaking ? <Square className="w-4 h-4 mr-2"/> : <Volume2 className="w-4 h-4 mr-2" />}
               {isSpeaking ? 'Stop' : 'Read'}
@@ -65,7 +64,7 @@ export default function ResumeCritique() {
       </CardHeader>
       <CardContent>
         <div
-          className="p-3 bg-white border border-purple-200 rounded-lg text-sm text-gray-700 min-h-[100px] max-h-[300px] overflow-y-auto"
+          className="p-3 bg-background border rounded-lg text-sm min-h-[100px] max-h-[300px] overflow-y-auto"
           dangerouslySetInnerHTML={{ __html: data.resumeCritique.replace(/\n/g, '<br />') || '<p>Upload your resume and click \'Analyze\' to receive detailed feedback.</p>'}}
         />
       </CardContent>

@@ -91,15 +91,15 @@ export default function AdvancedAptitudeTest() {
 
   if (!isClient) {
     return (
-      <Card className="bg-blue-50/50 border-blue-500 border-t-4">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-blue-700 flex items-center">
+          <CardTitle className="flex items-center">
             <Lightbulb className="w-5 h-5 mr-2" />
             Aptitude Test
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center">
-          <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+          <Button asChild className="w-full">
             <Link href="/aptitude-test">
               <ArrowRight className="w-5 h-5 mr-2" /> Go to Aptitude Test
             </Link>
@@ -111,15 +111,15 @@ export default function AdvancedAptitudeTest() {
 
   if (!isStandalonePage) {
     return (
-      <Card className="bg-blue-50/50 border-blue-500 border-t-4">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-blue-700 flex items-center">
+          <CardTitle className="flex items-center">
             <Lightbulb className="w-5 h-5 mr-2" />
             Aptitude Test
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center">
-          <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+          <Button asChild className="w-full">
             <Link href="/aptitude-test">
               <ArrowRight className="w-5 h-5 mr-2" /> Go to Aptitude Test
             </Link>
@@ -131,9 +131,9 @@ export default function AdvancedAptitudeTest() {
 
 
   return (
-    <Card className="bg-blue-50/50 border-blue-500 border-t-4">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-blue-700 flex items-center">
+        <CardTitle className="flex items-center">
           <Lightbulb className="w-5 h-5 mr-2" />
           Aptitude Test
         </CardTitle>
@@ -154,9 +154,9 @@ export default function AdvancedAptitudeTest() {
 
         {!isLoading && questionState && (
           <div className="space-y-4">
-            <p className="text-lg font-medium text-gray-800">{questionState.question}</p>
+            <p className="text-lg font-medium">{questionState.question}</p>
             
-            <div className="relative w-full h-64 bg-gray-200 rounded-lg overflow-hidden">
+            <div className="relative w-full h-64 bg-muted rounded-lg overflow-hidden">
                  <Image
                     src={questionState.imageDataUri}
                     alt="Visual Aptitude Question"
@@ -186,7 +186,7 @@ export default function AdvancedAptitudeTest() {
                 }
 
                 return (
-                  <div key={idx} className={`flex items-center space-x-3 p-2 rounded-md border ${showExplanation && isCorrectAnswer ? 'border-green-400 bg-green-50' : 'border-gray-200'} ${showExplanation && isSelected && !questionState.isCorrect ? 'border-red-400 bg-red-50' : ''}`}>
+                  <div key={idx} className={`flex items-center space-x-3 p-2 rounded-md border ${showExplanation && isCorrectAnswer ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-border'} ${showExplanation && isSelected && !questionState.isCorrect ? 'border-red-400 bg-red-50 dark:bg-red-900/20' : ''}`}>
                     <RadioGroupItem value={optionLetter} id={`option-${optionLetter}`} />
                     <Label htmlFor={`option-${optionLetter}`} className="flex-1 text-base">{opt}</Label>
                     {stateIndicator}
@@ -196,7 +196,7 @@ export default function AdvancedAptitudeTest() {
             </RadioGroup>
 
             {showExplanation && (
-              <div className={`p-3 rounded-md text-sm border ${questionState.isCorrect ? 'bg-green-100 border-green-200 text-green-800' : 'bg-red-100 border-red-200 text-red-800'}`}>
+              <div className={`p-3 rounded-md text-sm border ${questionState.isCorrect ? 'bg-green-100 dark:bg-green-900/30 border-green-200 text-green-800 dark:text-green-200' : 'bg-red-100 dark:bg-red-900/30 border-red-200 text-red-800 dark:text-red-200'}`}>
                 <p className="font-bold">Explanation:</p>
                 {questionState.explanation}
               </div>
@@ -206,8 +206,8 @@ export default function AdvancedAptitudeTest() {
 
         {!isLoading && !questionState && (
              <div className="text-center">
-                <p className="mb-4">Test your pattern recognition and spatial reasoning with visual questions.</p>
-                <Button onClick={fetchVisualQuestion} className="w-full bg-blue-600 hover:bg-blue-700">
+                <p className="mb-4 text-muted-foreground">Test your pattern recognition and spatial reasoning with visual questions.</p>
+                <Button onClick={fetchVisualQuestion} className="w-full">
                   <Eye className="w-5 h-5 mr-2" /> Start Visual Test
                 </Button>
             </div>
@@ -217,7 +217,7 @@ export default function AdvancedAptitudeTest() {
       {questionState && !isLoading && (
           <CardFooter className="flex justify-end gap-2">
             {!showExplanation ? (
-                <Button onClick={handleAnswerSubmit} className="bg-blue-600 hover:bg-blue-700">
+                <Button onClick={handleAnswerSubmit}>
                     Submit Answer
                 </Button>
             ) : (

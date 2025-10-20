@@ -190,15 +190,15 @@ export default function InterviewSimulator() {
   
   if (!isClient) {
     return (
-      <Card className="bg-pink-50/50 border-pink-500 border-t-4">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-pink-700 flex items-center">
+          <CardTitle className="flex items-center">
             <Headphones className="w-5 h-5 mr-2" />
             Live Voice Interview Simulator
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center">
-          <Button asChild className="w-full bg-pink-600 hover:bg-pink-700">
+          <Button asChild className="w-full">
             <Link href="/interview">
               <ArrowRight className="w-5 h-5 mr-2" /> Go to Interview Page
             </Link>
@@ -210,15 +210,15 @@ export default function InterviewSimulator() {
   
   if (!isStandalonePage) {
     return (
-       <Card className="bg-pink-50/50 border-pink-500 border-t-4">
+       <Card>
         <CardHeader>
-          <CardTitle className="text-pink-700 flex items-center">
+          <CardTitle className="flex items-center">
             <Headphones className="w-5 h-5 mr-2" />
             Live Voice Interview Simulator
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center">
-          <Button asChild className="w-full bg-pink-600 hover:bg-pink-700">
+          <Button asChild className="w-full">
             <Link href="/interview">
               <ArrowRight className="w-5 h-5 mr-2" /> Go to Interview Page
             </Link>
@@ -230,27 +230,27 @@ export default function InterviewSimulator() {
 
 
   return (
-    <Card className="bg-pink-50/50 border-pink-500 border-t-4">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-pink-700 flex items-center">
+        <CardTitle className="flex items-center">
           <Headphones className="w-5 h-5 mr-2" />
           Live Voice Interview Simulator
         </CardTitle>
       </CardHeader>
       <CardContent>
         {!isInterviewActive ? (
-          <Button onClick={startInterview} className="w-full bg-pink-600 hover:bg-pink-700">
+          <Button onClick={startInterview} className="w-full">
             <Mic className="w-5 h-5 mr-2" /> Start Live Interview
           </Button>
         ) : (
           <div className="space-y-4">
-             <div className="p-4 bg-white border border-pink-200 rounded-lg">
-                <p className="text-sm font-semibold text-pink-600 mb-1">Interviewer (Question {interviewStep}/{MAX_INTERVIEW_STEPS}):</p>
-                <p className="text-lg font-medium text-gray-800 min-h-[40px]">{currentQuestion}</p>
+             <div className="p-4 bg-card border rounded-lg">
+                <p className="text-sm font-semibold text-primary mb-1">Interviewer (Question {interviewStep}/{MAX_INTERVIEW_STEPS}):</p>
+                <p className="text-lg font-medium min-h-[40px]">{currentQuestion}</p>
              </div>
 
-             <div className="p-4 bg-white border border-pink-200 rounded-lg">
-                <Label className="block text-sm font-medium text-pink-600 mb-2">Your Response:</Label>
+             <div className="p-4 bg-card border rounded-lg">
+                <Label className="block text-sm font-medium text-primary mb-2">Your Response:</Label>
                 <Textarea
                   id="textResponseInput"
                   rows={3}
@@ -261,21 +261,21 @@ export default function InterviewSimulator() {
                 />
                 <div className="flex justify-between items-center gap-2">
                     <div className="flex gap-2">
-                      <Button onClick={handleResponse} size="sm" className="bg-blue-600 hover:bg-blue-700">
+                      <Button onClick={handleResponse} size="sm" variant="secondary">
                         <Send className="w-4 h-4 mr-2" /> Send
                       </Button>
-                      <Button onClick={handleVoiceToggle} size="sm" variant={isListening ? 'destructive' : 'default'} className="bg-green-600 hover:bg-green-700">
+                      <Button onClick={handleVoiceToggle} size="sm" variant={isListening ? 'destructive' : 'default'}>
                         {isListening ? <Square className="w-4 h-4 mr-2"/> : <Mic className="w-4 h-4 mr-2" />}
                         {isListening ? 'Stop' : 'Speak'}
                       </Button>
                     </div>
-                    {isListening && <div className="text-sm text-gray-500 flex items-center"><Mic className="w-4 h-4 inline mr-1 animate-pulse text-red-500"/> Listening...</div>}
+                    {isListening && <div className="text-sm text-muted-foreground flex items-center"><Mic className="w-4 h-4 inline mr-1 animate-pulse text-red-500"/> Listening...</div>}
                 </div>
              </div>
              
-             <div id="interviewLog" ref={logRef} className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-sm h-[200px] overflow-y-auto space-y-2">
+             <div id="interviewLog" ref={logRef} className="p-4 bg-muted/50 border rounded-lg text-sm h-[200px] overflow-y-auto space-y-2">
                 {interviewHistory.length === 0 ? (
-                    <p className="text-gray-500">Interview history will be logged here.</p>
+                    <p className="text-muted-foreground">Interview history will be logged here.</p>
                 ) : (
                     interviewHistory.map((item, index) => (
                         <div key={index} className={`log-item ${item.role === 'model' ? 'interviewer' : 'user'}`}>
@@ -291,11 +291,11 @@ export default function InterviewSimulator() {
                   {isMuted ? <VolumeX className="w-4 h-4 mr-2" /> : <Volume2 className="w-4 h-4 mr-2" />}
                   {isMuted ? 'Unmute' : 'Mute'}
                 </Button>
-                <Button onClick={handleSkipQuestion} variant="outline" size="sm" className="bg-yellow-500 text-white hover:bg-yellow-600">
+                <Button onClick={handleSkipQuestion} variant="outline" size="sm">
                   <SkipForward className="w-4 h-4 mr-2" /> Skip Question
                 </Button>
             </div>
-             <p id="interviewStatus" className="text-sm mt-2 text-center text-gray-600">{statusText}</p>
+             <p id="interviewStatus" className="text-sm mt-2 text-center text-muted-foreground">{statusText}</p>
           </div>
         )}
       </CardContent>

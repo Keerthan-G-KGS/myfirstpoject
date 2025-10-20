@@ -31,7 +31,7 @@ export default function OverallReadiness() {
 
     let statusText = 'Awaiting Data';
     let bgColorClass = 'bg-gray-400';
-    let statusColor = 'text-gray-500';
+    let statusColor = 'text-muted-foreground';
 
     if (overallScore > 0) {
       if (overallScore >= 80) {
@@ -63,7 +63,7 @@ export default function OverallReadiness() {
           >
             {overallScore > 0 ? `${overallScore}%` : '--'}
           </div>
-          <p className="text-lg font-bold text-gray-700">
+          <p className="text-lg font-bold">
             Status:{' '}
             <span className={`font-extrabold transition-colors duration-300 ${statusColor}`}>
               {statusText}
