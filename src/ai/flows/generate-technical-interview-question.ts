@@ -36,7 +36,12 @@ export async function generateTechnicalInterviewQuestion(
 
 const prompt = ai.definePrompt({
   name: 'generateTechnicalInterviewQuestionPrompt',
-  input: {schema: TechnicalInterviewQuestionInputSchema},
+  input: {schema: z.object({
+    certifications: z.string(),
+    projects: z.string(),
+    interviewStep: z.number(),
+    interviewHistory: z.string(), // Changed to string
+  })},
   output: {schema: TechnicalInterviewQuestionOutputSchema},
   prompt: `You are a professional technical interviewer for a general software role. You will ask one question based on the candidate's profile and the interview history.
 
@@ -45,7 +50,7 @@ const prompt = ai.definePrompt({
   Certifications: {{{certifications}}}.
 
   The interview so far:
-  {{JSON.stringify interviewHistory}}
+  {{{interviewHistory}}}
 
   Based on the history, ask a NEW, relevant question. Do not repeat topics.
   You MUST ONLY respond with the next question. Do not provide feedback or commentary. This is interview step {{{interviewStep}}}.
@@ -59,7 +64,10 @@ const generateTechnicalInterviewQuestionFlow = ai.defineFlow(
     outputSchema: TechnicalInterviewQuestionOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt({
+      ...input,
+      interviewHistory: JSON.stringify(input.interviewHistory),
+    });
     return {
       question: output!.question,
     };
