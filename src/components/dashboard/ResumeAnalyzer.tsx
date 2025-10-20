@@ -104,7 +104,11 @@ export default function ResumeAnalyzer() {
             <span className="text-sm font-medium">
               Latest Resume Quality Score:
             </span>
-            <span className="text-xl font-extrabold text-primary">
+            <span
+              className={`text-xl font-extrabold ${
+                data.resumeScore > 0 && data.resumeScore < 45 ? 'text-destructive' : 'text-primary'
+              }`}
+            >
               {data.resumeScore > 0 ? `${data.resumeScore}%` : '--'}
             </span>
           </div>
