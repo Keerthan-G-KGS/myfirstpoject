@@ -104,6 +104,11 @@ export default function AptitudeTestSimulator() {
 
   const handleAnswerSubmit = async () => {
     const currentQ = questions[currentStep];
+    if (!currentQ) {
+        showToast("Wait", "Question is not ready yet.", "default");
+        return;
+    }
+
     if (!userAnswer && !currentQ.userSelection) {
       showToast("No Answer", "Please select an option or speak your answer.", "default");
       return;
