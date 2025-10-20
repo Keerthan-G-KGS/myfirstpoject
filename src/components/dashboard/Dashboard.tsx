@@ -9,6 +9,7 @@ import ResumeCritique from './ResumeCritique';
 import InterviewSimulator from './InterviewSimulator';
 import ReadinessInsights from './ReadinessInsights';
 import LoadingModal from '../ui/loading-modal';
+import AdvancedAptitudeTest from './AdvancedAptitudeTest';
 
 export default function Dashboard() {
   const context = useContext(AppContext);
@@ -27,6 +28,7 @@ export default function Dashboard() {
         <main className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <section className="lg:col-span-2 space-y-6">
             <ResumeAnalyzer />
+            <AdvancedAptitudeTest />
             <ExperienceInputs />
           </section>
           <section className="lg:col-span-1 space-y-6">

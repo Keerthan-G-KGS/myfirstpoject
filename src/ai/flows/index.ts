@@ -4,3 +4,4 @@ export { generateTechnicalInterviewQuestion } from './generate-technical-intervi
 export { generateReadinessInsights } from './simulated-readiness-insights';
 export { generateAptitudeQuestion } from './generate-aptitude-question';
 export { evaluateAptitudeAnswer } from './evaluate-aptitude-answer';
+export { generateVisualAptitudeQuestion } from './generate-visual-aptitude-question';
