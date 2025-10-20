@@ -55,7 +55,7 @@ You MUST create a visual puzzle as a self-contained, renderable, black and white
 Based on the SVG you created, provide a multiple-choice question with 4 options (A, B, C, D), identify the correct answer, and provide a brief explanation.
 
 Your response MUST be in the exact JSON format specified.
-The 'imageDataUri' field MUST be a correctly formatted base64 encoded data URI string: 'data:image/svg+xml;base64,<encoded_data>'.
+The 'imageDataUri' field MUST be a correctly formatted and non-empty base64 encoded data URI string: 'data:image/svg+xml;base64,<encoded_data>'.
 `,
 });
 
@@ -73,11 +73,10 @@ const generateVisualAptitudeQuestionFlow = ai.defineFlow(
       throw new Error('The model did not return the expected SVG output for the visual question.');
     }
 
-    if (!output.imageDataUri.startsWith('data:image/svg+xml;base64,')) {
-      throw new Error('The model returned an invalid data URI format for the SVG image.');
+    if (!output.imageDataUri.startsWith('data:image/svg+xml;base64,') || output.imageDataUri.length < 30) {
+      throw new Error('The model returned an invalid or empty data URI format for the SVG image.');
     }
     
     return output;
   }
 );
-    
