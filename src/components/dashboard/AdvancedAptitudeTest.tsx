@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { AppContext } from '@/context/AppContext';
 import { generateVisualAptitudeQuestion } from '@/ai/flows';
-import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Skeleton } from '../ui/skeleton';
@@ -36,7 +35,7 @@ type VisualQuestionState = {
 
 export default function AdvancedAptitudeTest() {
   const context = useContext(AppContext);
-  const { setLoadingState, showToast } = context!;
+  const { showToast } = context!;
 
   const [questionState, setQuestionState] = useState<VisualQuestionState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -162,7 +161,7 @@ export default function AdvancedAptitudeTest() {
         )}
 
       </CardContent>
-      {questionState && (
+      {questionState && !isLoading && (
           <CardFooter className="flex justify-end gap-2">
             {!showExplanation ? (
                 <Button onClick={handleAnswerSubmit} className="bg-blue-600 hover:bg-blue-700">
