@@ -39,7 +39,7 @@ export default function Header() {
     <header className="mb-8 p-4 bg-white/60 backdrop-blur-md rounded-xl shadow-md flex justify-between items-center flex-wrap gap-4 border">
       <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-primary flex items-center font-headline">
         <LineChart className="w-6 h-6 sm:w-8 sm:h-8 mr-2" />
-        CareerCompass
+        Placement Readiness Tracker
       </h1>
       <div className="flex items-center gap-4">
         {user ? (

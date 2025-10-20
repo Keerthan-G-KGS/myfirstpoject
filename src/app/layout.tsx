@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'CareerCompass',
+  title: 'Placement Readiness Tracker',
   description: 'AI-powered placement readiness tracker.',
 };
 

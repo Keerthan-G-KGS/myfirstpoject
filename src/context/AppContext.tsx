@@ -34,7 +34,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
 
   const getStorageKey = useCallback(() => {
-    return user ? `careercompass_data_${user.uid}` : 'careercompass_data_guest';
+    return user ? `placement_readiness_tracker_data_${user.uid}` : 'placement_readiness_tracker_data_guest';
   }, [user]);
 
   const saveData = useCallback(() => {
