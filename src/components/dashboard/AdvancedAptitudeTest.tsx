@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -16,6 +17,7 @@ import {
   XCircle,
   RefreshCw,
   Eye,
+  ArrowRight,
 } from 'lucide-react';
 import { AppContext } from '@/context/AppContext';
 import { generateVisualAptitudeQuestion } from '@/ai/flows';
@@ -41,6 +43,13 @@ export default function AdvancedAptitudeTest() {
   const [isLoading, setIsLoading] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [questionHistory, setQuestionHistory] = useState<string[]>([]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const isStandalonePage = isClient && window.location.pathname.includes('/aptitude-test');
 
   const fetchVisualQuestion = async () => {
     setIsLoading(true);
@@ -52,11 +61,14 @@ export default function AdvancedAptitudeTest() {
         topic: 'Pattern Recognition',
         questionHistory,
       });
+      if (!result.imageDataUri.startsWith('data:image/svg+xml;base64,') || result.imageDataUri.length < 30) {
+        throw new Error('The model returned an invalid or empty data URI format for the SVG image.');
+      }
       setQuestionState(result);
       setQuestionHistory(prev => [...prev, result.question]);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error generating visual question:", error);
-      showToast("AI Error", "Failed to generate a visual question.", "destructive");
+      showToast("AI Error", error.message || "Failed to generate a visual question.", "destructive");
     } finally {
       setIsLoading(false);
     }
@@ -76,6 +88,49 @@ export default function AdvancedAptitudeTest() {
   const handleNextQuestion = () => {
       fetchVisualQuestion();
   }
+
+  if (!isClient) {
+    return (
+      <Card className="bg-blue-50/50 border-blue-500 border-t-4">
+        <CardHeader>
+          <CardTitle className="text-blue-700 flex items-center">
+            <Lightbulb className="w-5 h-5 mr-2" />
+            Advanced Aptitude Test (Visual)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center text-center">
+          <p className="mb-4 text-gray-600">The aptitude test is now on its own page.</p>
+          <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+            <Link href="/aptitude-test">
+              <ArrowRight className="w-5 h-5 mr-2" /> Go to Aptitude Test
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!isStandalonePage) {
+    return (
+      <Card className="bg-blue-50/50 border-blue-500 border-t-4">
+        <CardHeader>
+          <CardTitle className="text-blue-700 flex items-center">
+            <Lightbulb className="w-5 h-5 mr-2" />
+            Advanced Aptitude Test (Visual)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center text-center">
+          <p className="mb-4 text-gray-600">The aptitude test is now on its own page.</p>
+          <Button asChild className="w-full bg-blue-600 hover:bg-blue-700">
+            <Link href="/aptitude-test">
+              <ArrowRight className="w-5 h-5 mr-2" /> Go to Aptitude Test
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
 
   return (
     <Card className="bg-blue-50/50 border-blue-500 border-t-4">
