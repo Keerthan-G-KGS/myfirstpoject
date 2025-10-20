@@ -21,7 +21,7 @@ export type VisualAptitudeQuestionInput = z.infer<typeof VisualAptitudeQuestionI
 
 const VisualAptitudeQuestionOutputSchema = z.object({
   question: z.string().describe('The visual aptitude question text.'),
-  imageDataUri: z.string().describe("A data URI of a generated SVG image for the question. It must include a MIME type and use Base64 encoding. Expected format: 'data:image/svg+xml;base64,<encoded_data>'."),
+  imageDataUri: z.string().describe("A data URI of a generated SVG image for the question. It must be a self-contained, renderable, black and white SVG string formatted as a proper base64 encoded data URI: 'data:image/svg+xml;base64,<encoded_data>'."),
   options: z.array(z.string()).describe('A list of 4 multiple-choice options (A, B, C, D).'),
   correctAnswer: z.string().describe('The correct option, e.g., "A".'),
   explanation: z.string().describe('A brief explanation of the correct answer.'),
@@ -36,10 +36,7 @@ export async function generateVisualAptitudeQuestion(
 
 const svgGenerationPrompt = ai.definePrompt({
     name: 'generateVisualAptitudeSVG',
-    input: { schema: z.object({
-        topic: VisualAptitudeQuestionInputSchema.shape.topic,
-        questionHistory: VisualAptitudeQuestionInputSchema.shape.questionHistory
-    }) },
+    input: { schema: VisualAptitudeQuestionInputSchema },
     output: { schema: VisualAptitudeQuestionOutputSchema },
     prompt: `You are an expert aptitude test creator specializing in visual puzzles. Your task is to generate a new visual aptitude question based on the provided topic.
 
@@ -54,13 +51,11 @@ Do not repeat any questions from this list:
 (No history)
 {{/if}}
 
-You MUST create a visual puzzle as an SVG string. The SVG should be minimalist, black and white, using simple geometric shapes (circles, squares, triangles, lines). The SVG string should be self-contained and renderable.
-Then, based on the SVG you created, provide a multiple-choice question with 4 options (A, B, C, D), identify the correct answer, and provide a brief explanation.
+You MUST create a visual puzzle as a self-contained, renderable, black and white SVG string using simple geometric shapes.
+Based on the SVG you created, provide a multiple-choice question with 4 options (A, B, C, D), identify the correct answer, and provide a brief explanation.
 
-Your response MUST be in the exact JSON format specified, with the SVG string embedded in the 'imageDataUri' field, formatted as a proper base64 encoded data URI.
-
-Example SVG for a pattern: '<svg width="200" height="50"><circle cx="25" cy="25" r="10" fill="black"/><rect x="65" y="15" width="20" height="20" fill="black"/><circle cx="125" cy="25" r="10" fill="black"/><rect x="165" y="15" width="20" height="20" fill="black"/></svg>'
-This SVG would be base64 encoded and placed in the data URI.
+Your response MUST be in the exact JSON format specified. The SVG string must be embedded in the 'imageDataUri' field.
+The 'imageDataUri' must be a correctly formatted base64 encoded data URI.
 `,
 });
 
@@ -74,20 +69,27 @@ const generateVisualAptitudeQuestionFlow = ai.defineFlow(
   async input => {
     const { output } = await svgGenerationPrompt(input);
 
-    if (!output) {
-      throw new Error('The model did not return the expected output for the visual question.');
+    if (!output || !output.imageDataUri) {
+      throw new Error('The model did not return the expected SVG output for the visual question.');
     }
 
-    // The model should return an SVG string. We need to convert it to a data URI.
-    const svgString = output.imageDataUri; // Assuming the model returns the raw SVG string here
-    const base64Svg = Buffer.from(svgString).toString('base64');
-    const imageDataUri = `data:image/svg+xml;base64,${base64Svg}`;
-
-    return {
-        ...output,
-        imageDataUri: imageDataUri,
-    };
+    // The model is instructed to return a raw SVG string. We must encode it and format as a data URI.
+    // This logic handles cases where the model might return a pre-formatted data URI or raw SVG.
+    let svgString = output.imageDataUri;
+    if (svgString.startsWith('data:image/svg+xml;base64,')) {
+        // If it's already a data URI, just use it.
+        return output;
+    }
+    if (svgString.startsWith('<svg')) {
+        const base64Svg = Buffer.from(svgString).toString('base64');
+        const imageDataUri = `data:image/svg+xml;base64,${base64Svg}`;
+        return {
+            ...output,
+            imageDataUri: imageDataUri,
+        };
+    }
+    
+    throw new Error('The model returned an invalid SVG format.');
   }
 );
-
     
