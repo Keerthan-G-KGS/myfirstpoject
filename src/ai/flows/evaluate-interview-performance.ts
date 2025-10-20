@@ -33,14 +33,16 @@ export async function evaluateInterviewPerformance(input: EvaluateInterviewPerfo
 
 const evaluateInterviewPerformancePrompt = ai.definePrompt({
   name: 'evaluateInterviewPerformancePrompt',
-  input: {schema: EvaluateInterviewPerformanceInputSchema},
+  input: {schema: z.object({
+    interviewHistory: z.string(),
+  })},
   output: {schema: EvaluateInterviewPerformanceOutputSchema},
   prompt: `You are a senior technical interviewer evaluating a candidate's performance in a mock interview. Based on the provided interview history (JSON format), provide an overall rating from 1.0 to 5.0 (with 5.0 being excellent) and a detailed critique summarizing their technical knowledge, communication skills, and areas for improvement.
 
 The 'model' role is the interviewer, and the 'user' role is the candidate.
 
 Interview History (JSON):
-{{JSON.stringify interviewHistory}}
+{{{interviewHistory}}}
 
 Your response MUST be in JSON format. Do not add any extra text or markdown formatting.
 Example Response:
@@ -63,7 +65,9 @@ const evaluateInterviewPerformanceFlow = ai.defineFlow(
     outputSchema: EvaluateInterviewPerformanceOutputSchema,
   },
   async input => {
-    const {output} = await evaluateInterviewPerformancePrompt(input);
+    const {output} = await evaluateInterviewPerformancePrompt({
+        interviewHistory: JSON.stringify(input.interviewHistory),
+    });
     return output!;
   }
 );
