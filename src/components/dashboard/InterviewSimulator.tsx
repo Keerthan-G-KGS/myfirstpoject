@@ -179,6 +179,13 @@ export default function InterviewSimulator() {
       startListening();
     }
   };
+
+  const toggleMute = () => {
+    if (isSpeaking) {
+      cancel();
+    }
+    setMuted(prev => !prev);
+  };
   
   if (!isClient) {
     // Render a placeholder or null on the server and during initial client render
@@ -265,7 +272,7 @@ export default function InterviewSimulator() {
              </div>
 
             <div className="flex justify-center mt-2 gap-2">
-                <Button onClick={() => setMuted(!isMuted)} variant="outline" size="sm">
+                <Button onClick={toggleMute} variant="outline" size="sm">
                   {isMuted ? <VolumeX className="w-4 h-4 mr-2" /> : <Volume2 className="w-4 h-4 mr-2" />}
                   {isMuted ? 'Unmute' : 'Mute'}
                 </Button>
