@@ -1,0 +1,57 @@
+'use server';
+/**
+ * @fileOverview An AI agent to generate technical interview questions based on user background.
+ *
+ * - generateTechnicalInterviewQuestion - A function that generates a technical interview question.
+ * - TechnicalInterviewQuestionInput - The input type for the generateTechnicalInterviewQuestion function.
+ * - TechnicalInterviewQuestionOutput - The return type for the generateTechnicalInterviewQuestion function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const TechnicalInterviewQuestionInputSchema = z.object({
+  certifications: z.string().describe('The certifications of the user.'),
+  projects: z.string().describe('The projects the user has worked on.'),
+  interviewStep: z.number().describe('The current step in the interview process.'),
+});
+export type TechnicalInterviewQuestionInput = z.infer<typeof TechnicalInterviewQuestionInputSchema>;
+
+const TechnicalInterviewQuestionOutputSchema = z.object({
+  question: z.string().describe('A technical interview question.'),
+});
+export type TechnicalInterviewQuestionOutput = z.infer<typeof TechnicalInterviewQuestionOutputSchema>;
+
+export async function generateTechnicalInterviewQuestion(
+  input: TechnicalInterviewQuestionInput
+): Promise<TechnicalInterviewQuestionOutput> {
+  return generateTechnicalInterviewQuestionFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'generateTechnicalInterviewQuestionPrompt',
+  input: {schema: TechnicalInterviewQuestionInputSchema},
+  output: {schema: TechnicalInterviewQuestionOutputSchema},
+  prompt: `You are a professional technical interviewer for a general software role. You will ask one question based on the candidate\'s profile.
+
+  The candidate\'s background is:
+  Projects: {{{projects}}}
+  Certifications: {{{certifications}}}.
+
+  You MUST ONLY respond with the next question. Do not provide feedback or commentary until the final response. This is interview step {{{interviewStep}}}.
+  `,
+});
+
+const generateTechnicalInterviewQuestionFlow = ai.defineFlow(
+  {
+    name: 'generateTechnicalInterviewQuestionFlow',
+    inputSchema: TechnicalInterviewQuestionInputSchema,
+    outputSchema: TechnicalInterviewQuestionOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return {
+      question: output!.question,
+    };
+  }
+);

@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/ai-resume-analysis.ts';
+import '@/ai/flows/generate-technical-interview-question.ts';
+import '@/ai/flows/evaluate-interview-performance.ts';
+import '@/ai/flows/simulated-readiness-insights.ts';
