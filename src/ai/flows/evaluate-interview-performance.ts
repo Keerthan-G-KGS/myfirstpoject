@@ -68,6 +68,11 @@ const evaluateInterviewPerformanceFlow = ai.defineFlow(
     const {output} = await evaluateInterviewPerformancePrompt({
         interviewHistory: JSON.stringify(input.interviewHistory),
     });
-    return output!;
+    
+    if (!output || typeof output.rating !== 'number' || typeof output.critique !== 'string') {
+        throw new Error('The AI model returned an invalid response format for the interview evaluation.');
+    }
+    
+    return output;
   }
 );
