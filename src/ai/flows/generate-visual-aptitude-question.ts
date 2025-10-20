@@ -51,7 +51,7 @@ Do not repeat any questions from this list:
 (No history)
 {{/if}}
 
-You MUST create a visual puzzle as a self-contained, renderable, black and white SVG string using simple geometric shapes.
+You MUST create a visual puzzle as a self-contained, renderable, black and white SVG string.
 Based on the SVG you created, provide a multiple-choice question with 4 options (A, B, C, D), identify the correct answer, and provide a brief explanation.
 
 Your response MUST be in the exact JSON format specified.
@@ -73,6 +73,7 @@ const generateVisualAptitudeQuestionFlow = ai.defineFlow(
       throw new Error('The model did not return the expected SVG output for the visual question.');
     }
 
+    // Stricter validation for the data URI format
     if (!output.imageDataUri.startsWith('data:image/svg+xml;base64,') || output.imageDataUri.length < 30) {
       throw new Error('The model returned an invalid or empty data URI format for the SVG image.');
     }
