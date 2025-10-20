@@ -15,15 +15,25 @@ import {
 import { LineChart, LogOut } from 'lucide-react';
 import { AppContext } from '@/context/AppContext';
 import placeHolderImages from '@/lib/placeholder-images.json';
+import { useAuth } from '@/firebase';
+import { initiateSignOut } from '@/firebase/non-blocking-login';
 
 export default function Header() {
   const context = useContext(AppContext);
+  const auth = useAuth();
   if (!context) return null;
 
-  const { user, onSignOut } = context;
+  const { user } = context;
 
-  const userImage = user?.picture || placeHolderImages.placeholderImages.find(p => p.id === "user-placeholder")?.imageUrl || "https://picsum.photos/seed/user/100/100";
-  const userNameFirstLetter = user ? user.name.charAt(0).toUpperCase() : 'G';
+  const onSignOut = () => {
+    if(auth) {
+      initiateSignOut(auth);
+    }
+  }
+
+  const userImage = user?.photoURL || placeHolderImages.placeholderImages.find(p => p.id === "user-placeholder")?.imageUrl || "https://picsum.photos/seed/user/100/100";
+  const userNameFirstLetter = user ? user.email?.charAt(0).toUpperCase() : 'G';
+  const userName = user?.displayName || user?.email;
 
   return (
     <header className="mb-8 p-4 bg-white/60 backdrop-blur-md rounded-xl shadow-md flex justify-between items-center flex-wrap gap-4 border">
@@ -37,7 +47,7 @@ export default function Header() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                 <Avatar className="h-10 w-10">
-                  <AvatarImage src={userImage} alt={user.name} data-ai-hint="profile picture" />
+                  <AvatarImage src={userImage} alt={userName || "user avatar"} data-ai-hint="profile picture" />
                   <AvatarFallback>{userNameFirstLetter}</AvatarFallback>
                 </Avatar>
               </Button>
@@ -45,7 +55,7 @@ export default function Header() {
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{user.name}</p>
+                  <p className="text-sm font-medium leading-none">{userName}</p>
                   <p className="text-xs leading-none text-muted-foreground">
                     Signed In
                   </p>

@@ -1,8 +1,6 @@
-export interface UserProfile {
-  name: string;
-  picture: string;
-  sub: string; // Unique identifier from Google
-}
+import type { User } from 'firebase/auth';
+
+export interface UserProfile extends User {}
 
 export interface PlacementData {
   resumeScore: number;

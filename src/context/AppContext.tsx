@@ -1,8 +1,10 @@
 'use client';
 
 import { createContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import type { PlacementData, UserProfile, LoadingState } from '@/lib/types';
+import type { PlacementData, LoadingState } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from '@/firebase';
+import type { User } from 'firebase/auth';
 
 const defaultData: PlacementData = {
   resumeScore: 0,
@@ -14,25 +16,25 @@ const defaultData: PlacementData = {
 };
 
 interface AppContextType {
-  user: UserProfile | null;
+  user: User | null;
   data: PlacementData;
   setData: React.Dispatch<React.SetStateAction<PlacementData>>;
   loadingState: LoadingState;
   setLoadingState: (isLoading: boolean, message?: string) => void;
   saveData: () => void;
-  onSignOut: () => void;
   showToast: (title: string, description: string, variant?: "default" | "destructive") => void;
 }
 
 export const AppContext = createContext<AppContextType | null>(null);
 
-export function AppProvider({ children, user, onSignOut }: { children: ReactNode, user: UserProfile | null, onSignOut: () => void }) {
+export function AppProvider({ children }: { children: ReactNode }) {
+  const { user } = useUser();
   const [data, setData] = useState<PlacementData>(defaultData);
   const [loadingState, setLoading] = useState<LoadingState>({ isLoading: false, message: '' });
   const { toast } = useToast();
 
   const getStorageKey = useCallback(() => {
-    return user ? `careercompass_data_${user.sub}` : 'careercompass_data_guest';
+    return user ? `careercompass_data_${user.uid}` : 'careercompass_data_guest';
   }, [user]);
 
   const saveData = useCallback(() => {
@@ -80,7 +82,7 @@ export function AppProvider({ children, user, onSignOut }: { children: ReactNode
   };
 
   return (
-    <AppContext.Provider value={{ user, data, setData, loadingState, setLoadingState: setLoadingState_, saveData, onSignOut, showToast }}>
+    <AppContext.Provider value={{ user, data, setData, loadingState, setLoadingState: setLoadingState_, saveData, showToast }}>
       {children}
     </AppContext.Provider>
   );
