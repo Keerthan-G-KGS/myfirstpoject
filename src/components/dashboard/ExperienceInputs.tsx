@@ -11,9 +11,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Award, Brain, Code, Users } from 'lucide-react';
+import { Award, Brain, Code, Users, Bot } from 'lucide-react';
 import { AppContext } from '@/context/AppContext';
 import { Button } from '../ui/button';
+import Link from 'next/link';
 
 export default function ExperienceInputs() {
   const context = useContext(AppContext);
@@ -40,7 +41,7 @@ export default function ExperienceInputs() {
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-2 gap-6">
-            <div>
+            <div className="flex flex-col space-y-2">
               <Label htmlFor="aptitudeScore" className="flex items-center mb-1">
                 <Brain className="w-4 h-4 mr-1 text-green-500" /> Aptitude Test
                 Score (%)
@@ -53,10 +54,17 @@ export default function ExperienceInputs() {
                 max="100"
                 value={data.aptitudeScore || ''}
                 onChange={handleInputChange}
+                className="w-full"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Aggregate score (0-100)
+                Enter your score or take the test below.
               </p>
+              <Button asChild variant="outline">
+                  <Link href="/aptitude-test">
+                    <Bot className="w-4 h-4 mr-2" />
+                    Take Live Aptitude Test
+                  </Link>
+              </Button>
             </div>
             <div>
               <Label htmlFor="interviewRating" className="flex items-center mb-1">
