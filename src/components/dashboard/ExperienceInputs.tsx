@@ -57,7 +57,7 @@ export default function ExperienceInputs() {
                 className="w-full"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Enter your score from the Advanced Aptitude Test.
+                Enter your score from the Aptitude Test.
               </p>
             </div>
             <div>

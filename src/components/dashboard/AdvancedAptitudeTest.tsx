@@ -95,7 +95,7 @@ export default function AdvancedAptitudeTest() {
         <CardHeader>
           <CardTitle className="text-blue-700 flex items-center">
             <Lightbulb className="w-5 h-5 mr-2" />
-            Advanced Aptitude Test (Visual)
+            Aptitude Test
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center">
@@ -116,7 +116,7 @@ export default function AdvancedAptitudeTest() {
         <CardHeader>
           <CardTitle className="text-blue-700 flex items-center">
             <Lightbulb className="w-5 h-5 mr-2" />
-            Advanced Aptitude Test (Visual)
+            Aptitude Test
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center text-center">
@@ -137,7 +137,7 @@ export default function AdvancedAptitudeTest() {
       <CardHeader>
         <CardTitle className="text-blue-700 flex items-center">
           <Lightbulb className="w-5 h-5 mr-2" />
-          Advanced Aptitude Test (Visual)
+          Aptitude Test
         </CardTitle>
       </CardHeader>
       <CardContent>
