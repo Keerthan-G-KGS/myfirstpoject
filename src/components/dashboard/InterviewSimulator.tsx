@@ -18,7 +18,7 @@ import {
   Square,
   Volume2,
   VolumeX,
-  ExternalLink,
+  ArrowRight,
 } from 'lucide-react';
 import { AppContext } from '@/context/AppContext';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
@@ -178,8 +178,8 @@ export default function InterviewSimulator() {
         <CardContent className="flex flex-col items-center justify-center text-center">
           <p className="mb-4 text-gray-600">The interview simulator is now on its own page.</p>
           <Button asChild className="w-full bg-pink-600 hover:bg-pink-700">
-            <Link href="/interview" target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="w-5 h-5 mr-2" /> Open Interview Simulator
+            <Link href="/interview">
+              <ArrowRight className="w-5 h-5 mr-2" /> Go to Interview Page
             </Link>
           </Button>
         </CardContent>
