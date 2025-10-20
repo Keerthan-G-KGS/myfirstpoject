@@ -21,7 +21,7 @@ export type VisualAptitudeQuestionInput = z.infer<typeof VisualAptitudeQuestionI
 
 const VisualAptitudeQuestionOutputSchema = z.object({
   question: z.string().describe('The visual aptitude question text.'),
-  imageDataUri: z.string().describe("A data URI of a generated image for the question. It must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
+  imageDataUri: z.string().describe("A data URI of a generated SVG image for the question. It must include a MIME type and use Base64 encoding. Expected format: 'data:image/svg+xml;base64,<encoded_data>'."),
   options: z.array(z.string()).describe('A list of 4 multiple-choice options (A, B, C, D).'),
   correctAnswer: z.string().describe('The correct option, e.g., "A".'),
   explanation: z.string().describe('A brief explanation of the correct answer.'),
@@ -34,68 +34,14 @@ export async function generateVisualAptitudeQuestion(
   return generateVisualAptitudeQuestionFlow(input);
 }
 
-
-const generateImageAndQuestion = ai.defineTool(
-  {
-    name: 'generateImageAndQuestion',
-    description: 'Generates an image for a visual aptitude question and the question details. This tool should be called to create the visual puzzle for the user.',
-    inputSchema: z.object({
-      topic: VisualAptitudeQuestionInputSchema.shape.topic,
-      imagePrompt: z.string().describe("A detailed prompt for the image generation model to create a visual puzzle. For example, 'A sequence of 4 geometric shapes, where the next shape logically follows a pattern.'")
-    }),
-    outputSchema: z.object({
-        imageDataUri: z.string().describe("A data URI of a generated image for the question. It must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
-        question: z.string().describe('The aptitude question text related to the generated image.'),
-        options: z.array(z.string()).describe('A list of 4 multiple-choice options (A, B, C, D).'),
-        correctAnswer: z.string().describe('The correct option, e.g., "A".'),
-        explanation: z.string().describe('A brief explanation of the correct answer.'),
-    }),
-  },
-  async ({imagePrompt}) => {
-    const { media } = await ai.generate({
-        model: 'googleai/imagen-4.0-fast-generate-001',
-        prompt: `Generate a black and white, minimalist, clear line art visual puzzle for an aptitude test. ${imagePrompt}. The image should be simple and unambiguous.`,
-    });
-    
-    if (!media.url) {
-        throw new Error('Image generation failed.');
-    }
-
-    const questionContext = `
-    Based on the generated image, create a multiple-choice question with 4 options and identify the correct answer with an explanation.
-    The image provided is a visual puzzle. The question should ask the user to solve the puzzle.
-    For example: "Which shape comes next in the sequence?" or "Which of the options is a rotation of the main figure?"
-    
-    Generated image: {{media url="${media.url}"}}
-    `;
-
-    const model = ai.model('googleai/gemini-2.5-flash');
-    const { output } = await ai.generate({
-        model,
-        prompt: questionContext,
-        output: {
-            schema: VisualAptitudeQuestionOutputSchema.omit({imageDataUri: true})
-        }
-    });
-
-    if (!output) {
-        throw new Error("Failed to generate question from image.");
-    }
-    
-    return {
-      imageDataUri: media.url,
-      ...output,
-    };
-  }
-);
-
-
-const prompt = ai.definePrompt({
-  name: 'generateVisualAptitudeQuestionPrompt',
-  input: {schema: VisualAptitudeQuestionInputSchema},
-  output: {schema: VisualAptitudeQuestionOutputSchema},
-  tools: [generateImageAndQuestion],
-  prompt: `You are an expert aptitude test creator. Your task is to generate a new visual aptitude question based on the provided topic.
+const svgGenerationPrompt = ai.definePrompt({
+    name: 'generateVisualAptitudeSVG',
+    input: { schema: z.object({
+        topic: VisualAptitudeQuestionInputSchema.shape.topic,
+        questionHistory: VisualAptitudeQuestionInputSchema.shape.questionHistory
+    }) },
+    output: { schema: VisualAptitudeQuestionOutputSchema },
+    prompt: `You are an expert aptitude test creator specializing in visual puzzles. Your task is to generate a new visual aptitude question based on the provided topic.
 
 Topic: {{{topic}}}
 
@@ -108,10 +54,16 @@ Do not repeat any questions from this list:
 (No history)
 {{/if}}
 
-You must call the 'generateImageAndQuestion' tool to create the visual puzzle and the corresponding question details. Create a specific and detailed prompt for the image generation model based on the topic.
-For example, if the topic is 'Pattern Recognition', a good image prompt would be "A sequence of 4 simple geometric shapes (circle, square, triangle) that follow a clear pattern of rotation or addition of elements. The fifth shape in the sequence is missing."
+You MUST create a visual puzzle as an SVG string. The SVG should be minimalist, black and white, using simple geometric shapes (circles, squares, triangles, lines). The SVG string should be self-contained and renderable.
+Then, based on the SVG you created, provide a multiple-choice question with 4 options (A, B, C, D), identify the correct answer, and provide a brief explanation.
+
+Your response MUST be in the exact JSON format specified, with the SVG string embedded in the 'imageDataUri' field, formatted as a proper base64 encoded data URI.
+
+Example SVG for a pattern: '<svg width="200" height="50"><circle cx="25" cy="25" r="10" fill="black"/><rect x="65" y="15" width="20" height="20" fill="black"/><circle cx="125" cy="25" r="10" fill="black"/><rect x="165" y="15" width="20" height="20" fill="black"/></svg>'
+This SVG would be base64 encoded and placed in the data URI.
 `,
 });
+
 
 const generateVisualAptitudeQuestionFlow = ai.defineFlow(
   {
@@ -120,27 +72,22 @@ const generateVisualAptitudeQuestionFlow = ai.defineFlow(
     outputSchema: VisualAptitudeQuestionOutputSchema,
   },
   async input => {
-    const { output } = await prompt(input);
+    const { output } = await svgGenerationPrompt(input);
 
     if (!output) {
-        throw new Error('The model did not return the expected output.');
+      throw new Error('The model did not return the expected output for the visual question.');
     }
 
-    if(output.toolCalls && output.toolCalls.length > 0) {
-        const toolCall = output.toolCalls[0];
-        if (toolCall.toolName === 'generateImageAndQuestion') {
-            const toolResult = await generateImageAndQuestion(toolCall.args as any);
-            return toolResult;
-        }
-    }
-    
-    // This is a fallback in case the model doesn't call the tool correctly.
-    // In a real-world scenario, we might want more robust error handling.
-    const fallbackResult = await generateImageAndQuestion({
-        topic: input.topic,
-        imagePrompt: 'A simple logical puzzle using geometric shapes.'
-    });
+    // The model should return an SVG string. We need to convert it to a data URI.
+    const svgString = output.imageDataUri; // Assuming the model returns the raw SVG string here
+    const base64Svg = Buffer.from(svgString).toString('base64');
+    const imageDataUri = `data:image/svg+xml;base64,${base64Svg}`;
 
-    return fallbackResult;
+    return {
+        ...output,
+        imageDataUri: imageDataUri,
+    };
   }
 );
+
+    
