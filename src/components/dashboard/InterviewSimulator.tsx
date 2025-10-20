@@ -90,7 +90,7 @@ export default function InterviewSimulator() {
     await processInterviewStep();
   };
 
-  const processInterviewStep = async (history: HistoryPart[] = []) => {
+  const processInterviewStep = async (history: HistoryPart[] = interviewHistory) => {
     const currentStep = interviewStep + 1;
     if (currentStep > MAX_INTERVIEW_STEPS) {
       await concludeInterview(history);
@@ -132,6 +132,14 @@ export default function InterviewSimulator() {
     setInterviewHistory(newHistory);
     
     await processInterviewStep(newHistory);
+  };
+
+  const handleSkipQuestion = async () => {
+    if (isSpeaking) {
+      cancel();
+    }
+    addLogMessage('user', '(Question Skipped)');
+    await processInterviewStep();
   };
   
   const concludeInterview = async (finalHistory: HistoryPart[]) => {
@@ -250,7 +258,7 @@ export default function InterviewSimulator() {
                   {isMuted ? <VolumeX className="w-4 h-4 mr-2" /> : <Volume2 className="w-4 h-4 mr-2" />}
                   {isMuted ? 'Unmute' : 'Mute'}
                 </Button>
-                <Button onClick={() => { if (isSpeaking) cancel(); }} variant="outline" size="sm" className="bg-yellow-500 text-white hover:bg-yellow-600">
+                <Button onClick={handleSkipQuestion} variant="outline" size="sm" className="bg-yellow-500 text-white hover:bg-yellow-600">
                   <SkipForward className="w-4 h-4 mr-2" /> Skip Question
                 </Button>
             </div>
