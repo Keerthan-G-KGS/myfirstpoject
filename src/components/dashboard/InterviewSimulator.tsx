@@ -41,6 +41,7 @@ export default function InterviewSimulator() {
   const [statusText, setStatusText] = useState('Click to begin your technical interview simulation.');
   const [isMuted, setMuted] = useState(false);
   const [userResponse, setUserResponse] = useState('');
+  const [isClient, setIsClient] = useState(false);
 
   const logRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -48,8 +49,11 @@ export default function InterviewSimulator() {
   const { isListening, transcript, startListening, stopListening, error: speechError } = useSpeechRecognition();
   const { isSpeaking, speak, cancel } = useSpeechSynthesis();
 
-  // This effect is for the standalone page, not the dashboard card.
-  const isStandalonePage = typeof window !== 'undefined' && window.location.pathname.includes('/interview');
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const isStandalonePage = isClient && window.location.pathname.includes('/interview');
 
   useEffect(() => {
     if (transcript) {
@@ -138,8 +142,9 @@ export default function InterviewSimulator() {
     if (isSpeaking) {
       cancel();
     }
-    addLogMessage('user', '(Question Skipped)');
-    await processInterviewStep();
+    const newHistory = [...interviewHistory, { role: 'user' as const, parts: [{ text: '(Question Skipped)' }] }];
+    setInterviewHistory(newHistory);
+    await processInterviewStep(newHistory);
   };
   
   const concludeInterview = async (finalHistory: HistoryPart[]) => {
@@ -173,6 +178,11 @@ export default function InterviewSimulator() {
       startListening();
     }
   };
+  
+  if (!isClient) {
+    // Render a placeholder or null on the server and during initial client render
+    return null;
+  }
   
   if (!isStandalonePage) {
     return (
