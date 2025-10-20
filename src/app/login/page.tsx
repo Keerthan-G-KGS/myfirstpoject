@@ -25,6 +25,8 @@ import { Input } from '@/components/ui/input';
 import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { FirebaseError } from 'firebase/app';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -35,6 +37,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,8 +53,35 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
+  function handleLoginError(error: any) {
+    let title = "Login Failed";
+    let description = "An unexpected error occurred. Please try again.";
+
+    if (error instanceof FirebaseError) {
+      switch (error.code) {
+        case 'auth/invalid-credential':
+          description = 'Incorrect email or password. Please try again.';
+          break;
+        case 'auth/user-not-found':
+          description = 'No account found with this email address.';
+          break;
+        case 'auth/wrong-password':
+          description = 'Incorrect password. Please try again.';
+          break;
+        default:
+          description = `An error occurred: ${error.message}`;
+      }
+    }
+    
+    toast({
+      variant: 'destructive',
+      title: title,
+      description: description,
+    });
+  }
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    initiateEmailSignIn(auth, values.email, values.password);
+    initiateEmailSignIn(auth, values.email, values.password, handleLoginError);
   }
   
   if (isUserLoading || user) {

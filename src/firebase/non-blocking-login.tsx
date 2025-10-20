@@ -7,31 +7,50 @@ import {
   signOut,
   // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
   // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
-  signInAnonymously(authInstance);
+  signInAnonymously(authInstance).catch(error => {
+    console.error("Anonymous Sign-In Error:", error);
+    // You might want to emit a global error here if you have a system for it
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
+export function initiateEmailSignUp(
+  authInstance: Auth, 
+  email: string, 
+  password: string, 
+  onError: (error: any) => void
+): void {
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password);
+  createUserWithEmailAndPassword(authInstance, email, password)
+    .catch(onError);
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-in (non-blocking). */
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
+export function initiateEmailSignIn(
+  authInstance: Auth, 
+  email: string, 
+  password: string, 
+  onError: (error: any) => void
+): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password);
+  signInWithEmailAndPassword(authInstance, email, password)
+    .catch(onError);
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate sign-out (non-blocking). */
 export function initiateSignOut(authInstance: Auth): void {
   // CRITICAL: Call signOut directly. Do NOT use 'await signOut(...)'.
-  signOut(authInstance);
+  signOut(authInstance).catch(error => {
+    console.error("Sign Out Error:", error);
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
