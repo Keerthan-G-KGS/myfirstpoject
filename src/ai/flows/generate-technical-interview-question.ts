@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview An AI agent to generate technical interview questions based on user background.
+ * @fileOverview An AI agent to generate technical interview questions based on user background and interview history.
  *
  * - generateTechnicalInterviewQuestion - A function that generates a technical interview question.
  * - TechnicalInterviewQuestionInput - The input type for the generateTechnicalInterviewQuestion function.
@@ -14,6 +14,12 @@ const TechnicalInterviewQuestionInputSchema = z.object({
   certifications: z.string().describe('The certifications of the user.'),
   projects: z.string().describe('The projects the user has worked on.'),
   interviewStep: z.number().describe('The current step in the interview process.'),
+  interviewHistory: z.array(
+    z.object({
+      role: z.enum(['user', 'model']),
+      parts: z.array(z.object({text: z.string()})),
+    })
+  ).describe('The history of the interview so far, to avoid asking repeated questions.'),
 });
 export type TechnicalInterviewQuestionInput = z.infer<typeof TechnicalInterviewQuestionInputSchema>;
 
@@ -32,13 +38,17 @@ const prompt = ai.definePrompt({
   name: 'generateTechnicalInterviewQuestionPrompt',
   input: {schema: TechnicalInterviewQuestionInputSchema},
   output: {schema: TechnicalInterviewQuestionOutputSchema},
-  prompt: `You are a professional technical interviewer for a general software role. You will ask one question based on the candidate\'s profile.
+  prompt: `You are a professional technical interviewer for a general software role. You will ask one question based on the candidate's profile and the interview history.
 
-  The candidate\'s background is:
+  The candidate's background is:
   Projects: {{{projects}}}
   Certifications: {{{certifications}}}.
 
-  You MUST ONLY respond with the next question. Do not provide feedback or commentary until the final response. This is interview step {{{interviewStep}}}.
+  The interview so far:
+  {{JSON.stringify interviewHistory}}
+
+  Based on the history, ask a NEW, relevant question. Do not repeat topics.
+  You MUST ONLY respond with the next question. Do not provide feedback or commentary. This is interview step {{{interviewStep}}}.
   `,
 });
 

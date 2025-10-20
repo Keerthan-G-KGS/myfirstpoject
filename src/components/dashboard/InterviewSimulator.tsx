@@ -83,40 +83,41 @@ export default function InterviewSimulator() {
       return;
     }
     setInterviewActive(true);
-    setInterviewHistory([]);
+    const initialHistory: HistoryPart[] = [{ role: 'model', parts: [{ text: "Hello, thank you for joining us today. Let's begin the interview." }] }];
+    setInterviewHistory(initialHistory);
     setInterviewStep(0);
     setStatusText('Starting interview...');
     setCurrentQuestion('');
     
-    addLogMessage('model', "Hello, thank you for joining us today. Let's begin the interview.");
     if (!isMuted) await speak("Hello, thank you for joining us today. Let's begin the interview.");
 
-    await processInterviewStep();
+    await processInterviewStep(0, initialHistory);
   };
 
-  const processInterviewStep = async (history: HistoryPart[] = interviewHistory) => {
-    const currentStep = interviewStep + 1;
-    if (currentStep > MAX_INTERVIEW_STEPS) {
+  const processInterviewStep = async (currentStep: number, history: HistoryPart[]) => {
+    const nextStep = currentStep + 1;
+    if (nextStep > MAX_INTERVIEW_STEPS) {
       await concludeInterview(history);
       return;
     }
     
-    setLoadingState(true, `Generating Question ${currentStep}...`);
-    setInterviewStep(currentStep);
+    setLoadingState(true, `Generating Question ${nextStep}...`);
+    setInterviewStep(nextStep);
     setUserResponse('');
     
     try {
       const { question } = await generateTechnicalInterviewQuestion({
         certifications: data.certifications,
         projects: data.projects,
-        interviewStep: currentStep,
+        interviewStep: nextStep,
+        interviewHistory: history,
       });
 
       setCurrentQuestion(question);
       addLogMessage('model', question);
-      setStatusText(`Interviewer is speaking... (Q${currentStep})`);
+      setStatusText(`Interviewer is speaking... (Q${nextStep})`);
       if (!isMuted) await speak(question);
-      setStatusText(`Ready for your answer (Q${currentStep}). You can speak or type.`);
+      setStatusText(`Ready for your answer (Q${nextStep}). You can speak or type.`);
     } catch (error) {
       console.error('Error generating question:', error);
       showToast("AI Error", "Failed to generate interview question.", "destructive");
@@ -135,7 +136,7 @@ export default function InterviewSimulator() {
     const newHistory = [...interviewHistory, { role: 'user' as const, parts: [{ text: userResponse }] }];
     setInterviewHistory(newHistory);
     
-    await processInterviewStep(newHistory);
+    await processInterviewStep(interviewStep, newHistory);
   };
 
   const handleSkipQuestion = async () => {
@@ -144,7 +145,7 @@ export default function InterviewSimulator() {
     }
     const newHistory = [...interviewHistory, { role: 'user' as const, parts: [{ text: '(Question Skipped)' }] }];
     setInterviewHistory(newHistory);
-    await processInterviewStep(newHistory);
+    await processInterviewStep(interviewStep, newHistory);
   };
   
   const concludeInterview = async (finalHistory: HistoryPart[]) => {
