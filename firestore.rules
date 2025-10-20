@@ -1,0 +1,66 @@
+/**
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for user account data.
+ * All data is nested under /users/{userId}/account, ensuring only the authenticated user can access their own account information.
+ *
+ * Data Structure:
+ * - /users/{userId}/account: Stores user account information.  The 'userId' path segment must match the 'id' field in the UserAccount document.
+ *
+ * Key Security Decisions:
+ * - User listing is disallowed.
+ * - Only authenticated users can create, update, or delete their own account data.
+ * - The 'id' field in the UserAccount document must match the 'userId' path segment on creation. The 'id' field is immutable after creation.
+ *
+ * Denormalization for Authorization:
+ * - The 'id' field in the UserAccount document is used to ensure the document is owned by the user specified in the path. This avoids needing to query for user ownership.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces that only the authenticated user can create, read, update, or delete their own account data.
+     * @path /users/{userId}/account
+     * @allow (create) - User 'abc' can create their account at /users/abc/account with data { id: 'abc', ... }.
+     * @allow (get) - User 'abc' can read their account at /users/abc/account.
+     * @allow (update) - User 'abc' can update their account at /users/abc/account.
+     * @allow (delete) - User 'abc' can delete their account at /users/abc/account.
+     * @deny (create) - User 'def' cannot create an account at /users/abc/account.
+     * @deny (get) - User 'def' cannot read user 'abc's account at /users/abc/account.
+     * @deny (update) - User 'def' cannot update user 'abc's account at /users/abc/account.
+     * @deny (delete) - User 'def' cannot delete user 'abc's account at /users/abc/account.
+     * @principle Enforces strict document ownership and read/write access to the owner only.
+     */
+    match /users/{userId}/account {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the authenticated user's ID matches the 'userId' path segment.
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      // Helper function to check if the authenticated user owns the existing document
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Allow a user to read their own account document
+      allow get: if isOwner(userId);
+
+      // Allow a user to list their own account (only makes sense if multiple accounts are possible)
+      allow list: if isOwner(userId);
+
+      // Allow a user to create their own account document if the 'id' field matches the 'userId'
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+
+      // Allow a user to update their own account document if the 'id' field has not changed
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+
+      // Allow a user to delete their own account document
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

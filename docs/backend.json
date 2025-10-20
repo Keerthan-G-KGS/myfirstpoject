@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Stores user account information, excluding sensitive authentication data (handled externally).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "Timestamp indicating the last time the user logged in.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/account",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information. Access is restricted to the user with the matching userId.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Based on the application requirements, the data structure prioritizes user-specific data isolation and avoids complex authorization logic. The core principle is to keep security rules simple, robust, and easily auditable. Data is stored under user-specific paths, enforcing path-based ownership.\n\n*   **/users/{userId}/account**: Stores the user's account information.\n\nThis structure achieves Authorization Independence because access control is determined directly from the path. Rules can simply check if `request.auth.uid == userId`. This eliminates the need for `get()` calls and makes security rules more efficient and easier to reason about.\n\nQAPs are supported by:\n\n*   **Path-Based Ownership:** The structure ensures that each user can only access data under their specific path. This isolates user data and prevents unauthorized access, facilitating secure `list` operations within a user's own data. Because the application focuses on user-specific data and does not require collaborative data sharing, a membership model is not required."
+  }
+}
