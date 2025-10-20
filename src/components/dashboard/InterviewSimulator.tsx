@@ -24,6 +24,7 @@ import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
 import { generateTechnicalInterviewQuestion, evaluateInterviewPerformance } from '@/ai/flows';
 import type { HistoryPart } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { Label } from '@/components/ui/label';
 
 const MAX_INTERVIEW_STEPS = 5;
 
