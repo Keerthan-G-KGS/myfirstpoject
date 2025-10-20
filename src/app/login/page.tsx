@@ -18,7 +18,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -27,10 +26,16 @@ import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseError } from 'firebase/app';
+import { Mail, Lock } from 'lucide-react';
+import GoogleIcon from '@/components/icons/GoogleIcon';
+import FacebookIcon from '@/components/icons/FacebookIcon';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  rememberMe: z.boolean().optional(),
 });
 
 export default function LoginPage() {
@@ -44,6 +49,7 @@ export default function LoginPage() {
     defaultValues: {
       email: '',
       password: '',
+      rememberMe: false,
     },
   });
 
@@ -93,13 +99,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-      <Card className="mx-auto max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-pink-500 to-blue-500">
+      <Card className="mx-auto max-w-sm w-full">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold tracking-wider">LOGIN</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -109,9 +112,11 @@ export default function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="m@example.com" {...field} />
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input placeholder="Email" {...field} className="pl-10 bg-gray-100" />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -122,23 +127,67 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                       <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input type="password" placeholder="●●●●●●●●" {...field} className="pl-10 bg-gray-100"/>
+                       </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full">
-                Login
+              <FormField
+                control={form.control}
+                name="rememberMe"
+                render={({ field }) => (
+                    <FormItem className="flex items-center space-x-2">
+                        <FormControl>
+                            <Checkbox 
+                                id="rememberMe"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                        <Label htmlFor="rememberMe" className="text-sm font-medium text-gray-500">
+                          Remember me
+                        </Label>
+                    </FormItem>
+                )}
+              />
+
+              <Button type="submit" className="w-full text-lg font-bold py-3 h-auto">
+                LOGIN
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="underline">
-              Sign up
+
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-2 text-gray-500">
+                Or login with
+              </span>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <Button variant="outline" className="w-full">
+              <FacebookIcon className="mr-2 h-5 w-5" />
+              Facebook
+            </Button>
+            <Button variant="outline" className="w-full">
+              <GoogleIcon className="mr-2 h-5 w-5" />
+              Google
+            </Button>
+          </div>
+          
+          <div className="mt-6 text-center text-sm">
+            Not a member?{' '}
+            <Link href="/signup" className="font-semibold text-primary">
+              Sign up now
             </Link>
           </div>
         </CardContent>
