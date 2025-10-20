@@ -57,14 +57,8 @@ export default function ExperienceInputs() {
                 className="w-full"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Enter your score or take the test below.
+                Enter your score from the Advanced Aptitude Test.
               </p>
-              <Button asChild variant="outline">
-                  <Link href="/aptitude-test">
-                    <Bot className="w-4 h-4 mr-2" />
-                    Take Live Aptitude Test
-                  </Link>
-              </Button>
             </div>
             <div>
               <Label htmlFor="interviewRating" className="flex items-center mb-1">
