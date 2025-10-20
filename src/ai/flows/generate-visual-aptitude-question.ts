@@ -54,8 +54,8 @@ Do not repeat any questions from this list:
 You MUST create a visual puzzle as a self-contained, renderable, black and white SVG string using simple geometric shapes.
 Based on the SVG you created, provide a multiple-choice question with 4 options (A, B, C, D), identify the correct answer, and provide a brief explanation.
 
-Your response MUST be in the exact JSON format specified. The SVG string must be embedded in the 'imageDataUri' field.
-The 'imageDataUri' must be a correctly formatted base64 encoded data URI.
+Your response MUST be in the exact JSON format specified.
+The 'imageDataUri' field MUST be a correctly formatted base64 encoded data URI string: 'data:image/svg+xml;base64,<encoded_data>'.
 `,
 });
 
@@ -73,23 +73,11 @@ const generateVisualAptitudeQuestionFlow = ai.defineFlow(
       throw new Error('The model did not return the expected SVG output for the visual question.');
     }
 
-    // The model is instructed to return a raw SVG string. We must encode it and format as a data URI.
-    // This logic handles cases where the model might return a pre-formatted data URI or raw SVG.
-    let svgString = output.imageDataUri;
-    if (svgString.startsWith('data:image/svg+xml;base64,')) {
-        // If it's already a data URI, just use it.
-        return output;
-    }
-    if (svgString.startsWith('<svg')) {
-        const base64Svg = Buffer.from(svgString).toString('base64');
-        const imageDataUri = `data:image/svg+xml;base64,${base64Svg}`;
-        return {
-            ...output,
-            imageDataUri: imageDataUri,
-        };
+    if (!output.imageDataUri.startsWith('data:image/svg+xml;base64,')) {
+      throw new Error('The model returned an invalid data URI format for the SVG image.');
     }
     
-    throw new Error('The model returned an invalid SVG format.');
+    return output;
   }
 );
     
