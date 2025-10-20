@@ -181,15 +181,32 @@ export default function InterviewSimulator() {
   };
 
   const toggleMute = () => {
-    if (isSpeaking) {
+    const newMutedState = !isMuted;
+    setMuted(newMutedState);
+    if (newMutedState && isSpeaking) {
       cancel();
     }
-    setMuted(prev => !prev);
   };
   
   if (!isClient) {
-    // Render a placeholder or null on the server and during initial client render
-    return null;
+    return (
+      <Card className="bg-pink-50/50 border-pink-500 border-t-4">
+        <CardHeader>
+          <CardTitle className="text-pink-700 flex items-center">
+            <Headphones className="w-5 h-5 mr-2" />
+            Live Voice Interview Simulator
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center text-center">
+          <p className="mb-4 text-gray-600">The interview simulator is now on its own page.</p>
+          <Button asChild className="w-full bg-pink-600 hover:bg-pink-700">
+            <Link href="/interview">
+              <ArrowRight className="w-5 h-5 mr-2" /> Go to Interview Page
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
   }
   
   if (!isStandalonePage) {
